@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RemotePPT — Remote Controller</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="controller-shell">
+    <header class="ctrl-card ctrl-header">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <a href="/" class="brand-logo" style="width:36px;height:36px;border-radius:10px;font-size:0.95rem;flex-shrink:0;">RP</a>
+        <div style="min-width:0;">
+          <div style="font-weight:800;font-size:1rem;">Remote Controller</div>
+          <div id="ctrlRoomSubtitle" style="font-size:0.78rem;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+            Same-network presentation remote
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="pill" id="connPill">
+          <span class="dot" id="connDot"></span>
+          <span id="connLabel">Not connected</span>
+        </span>
+        <button class="btn btn-soft hidden" id="switchRoomBtn" style="padding:7px 11px;font-size:0.8rem;">
+          Switch
+        </button>
+      </div>
+    </header>
+
+    <!-- Room Discovery / Join View -->
+    <section class="ctrl-card" id="joinView">
+      <h3 style="margin:0 0 8px;">Connect to a Host on Your Wi-Fi</h3>
+      <p style="margin:0 0 14px;font-size:0.88rem;color:var(--text-muted);line-height:1.5;">
+        Select an active Host presentation below or enter the 6-character Room Code shown on the Host screen.
+      </p>
+
+      <div id="discoveredSessions" class="session-mini-list" style="margin-bottom:14px;">
+        <div class="pill" style="justify-content:center;">Scanning local network...</div>
+      </div>
+
+      <form class="room-join-row" id="manualJoinForm">
+        <input
+          type="text"
+          id="manualRoomInput"
+          class="input-field"
+          placeholder="Room Code (e.g. G7K9MP)"
+          maxlength="12"
+          autocomplete="off"
+        />
+        <button type="submit" class="btn btn-primary">Join</button>
+      </form>
+    </section>
+
+    <!-- Active Remote Control View -->
+    <div id="remoteView" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <section class="ctrl-card">
+        <div class="ctrl-hero-page">
+          <div>
+            <div style="font-size:0.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;" id="fileNameLabel">
+              Waiting for Host to open a file...
+            </div>
+            <div class="ctrl-page-count" id="ctrlPageCount">No File</div>
+          </div>
+          <span class="format-chip hidden" id="formatChip">PPTX</span>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width:0%;"></div>
+        </div>
+
+        <div id="slideSummaryText" style="font-size:0.9rem;font-weight:600;color:var(--text-secondary);"></div>
+
+        <div id="ctrlNotesWrap" class="hidden" style="margin-top:10px;">
+          <div style="font-size:0.76rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:5px;">
+            Speaker Notes
+          </div>
+          <div class="ctrl-notes-box" id="ctrlNotesBox"></div>
+        </div>
+      </section>
+
+      <section class="ctrl-card">
+        <div class="ctrl-main-buttons">
+          <button class="btn ctrl-big-btn" id="ctrlPrevBtn" disabled>
+            <span style="font-size:1.6rem;">←</span>
+            <span>Previous</span>
+          </button>
+          <button class="btn btn-primary ctrl-big-btn" id="ctrlNextBtn" disabled>
+            <span style="font-size:1.6rem;">→</span>
+            <span>Next</span>
+          </button>
+        </div>
+
+        <div class="ctrl-quick-grid" style="margin-top:12px;">
+          <button class="btn btn-soft" id="ctrlFirstBtn" disabled>|&lt; First</button>
+          <button class="btn btn-soft" id="ctrlLastBtn" disabled>Last &gt;|</button>
+          <button class="btn btn-soft" id="ctrlJumpToggleBtn" disabled>Jump #</button>
+          <button class="btn" id="ctrlBlackoutBtn" disabled>Blackout</button>
+        </div>
+
+        <div class="ctrl-quick-grid" style="margin-top:8px;">
+          <button class="btn" id="ctrlZoomOutBtn" disabled>Zoom -</button>
+          <button class="btn" id="ctrlZoomInBtn" disabled>Zoom +</button>
+          <button class="btn" id="ctrlFullscreenBtn" disabled>Fullscreen</button>
+          <button class="btn hidden" id="ctrlDocModeBtn">Scroll Mode</button>
+        </div>
+
+        <div id="jumpPanel" class="hidden" style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
+          <div style="font-size:0.8rem;font-weight:700;color:var(--text-muted);">Jump to Slide / Page</div>
+          <div class="jump-grid" id="jumpGrid"></div>
+        </div>
+      </section>
+
+      <section class="ctrl-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <strong style="font-size:0.9rem;">Laser Pointer &amp; Edit Touchpad</strong>
+          <span style="font-size:0.78rem;color:var(--text-muted);" id="padModeLabel">Mode: Point</span>
+        </div>
+        <div class="laser-toolbar">
+          <button type="button" class="btn laser-mode-btn active" id="modePointBtn">Point</button>
+          <button type="button" class="btn laser-mode-btn" id="modeHighlightBtn">Highlight</button>
+          <button type="button" class="btn laser-mode-btn" id="modeEraseBtn">Erase</button>
+          <button type="button" class="btn btn-soft laser-mode-btn" id="clearHighlightsBtn" style="margin-left:auto;">
+            Clear
+          </button>
+        </div>
+        <div class="laser-pad" id="laserPad">
+          <canvas class="laser-pad-canvas" id="laserPadCanvas"></canvas>
+          <span class="laser-pad-hint" id="laserPadHint">Hold &amp; drag finger here to point on Host screen</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script type="module" src="/controller.js"></script>
+</body>
+</html>

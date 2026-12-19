@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RemotePPT — Host Presentation Screen</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="host-layout">
+    <header class="host-header">
+      <div class="host-header-group">
+        <a href="/" class="brand-mark" title="Back to Home">
+          <div class="brand-logo" style="width:36px;height:36px;border-radius:10px;font-size:0.95rem;">RP</div>
+        </a>
+        <span class="room-badge" id="roomBadge">ROOM: ------</span>
+        <div class="pill" id="controllerStatusPill">
+          <span class="dot warn" id="controllerDot"></span>
+          <span id="controllerCountLabel">Waiting for controller</span>
+        </div>
+        <span class="pill hidden" id="activeFileBadge"></span>
+      </div>
+
+      <div class="host-header-group">
+        <input
+          type="file"
+          id="fileInput"
+          class="hidden"
+          accept=".pdf,.pptx,.docx,.doc,.docs"
+        />
+        <button class="btn btn-primary" id="openFileBtn">Open File (.pdf, .pptx, .docs)</button>
+        <button class="btn btn-soft" id="toggleSidebarBtn">Panel</button>
+        <button class="btn" id="blackoutBtn" title="Toggle blackout (B)">Blackout</button>
+        <button class="btn" id="fullscreenBtn" title="Toggle fullscreen (F)">Fullscreen</button>
+      </div>
+    </header>
+
+    <div class="host-body" id="hostBody">
+      <aside class="host-sidebar" id="hostSidebar">
+        <div class="sidebar-section">
+          <h4>Connect Controller (Wi-Fi / Hotspot)</h4>
+          <div class="qr-card">
+            <div class="pill" id="hotspotStatusPill" style="width:100%;justify-content:center;font-size:0.75rem;">
+              <span class="dot online" id="hotspotDot"></span>
+              <span id="hotspotStatusText">Detecting Wi-Fi / Hotspot...</span>
+            </div>
+
+            <div class="network-picker-row">
+              <select id="networkSelect" class="network-select" title="Choose Wi-Fi or Hotspot adapter"></select>
+              <button type="button" class="btn btn-soft" id="refreshNetBtn" title="Refresh adapters" style="padding:6px 9px;font-size:0.75rem;">
+                Refresh
+              </button>
+            </div>
+
+            <img id="qrImage" class="qr-image" alt="Scan to open Remote Controller" />
+            <div class="lan-url-box" id="lanUrlBox">Connecting...</div>
+            <div style="display:flex;gap:8px;width:100%;">
+              <button class="btn btn-soft" id="copyUrlBtn" style="flex:1;padding:7px 10px;font-size:0.8rem;">
+                Copy URL
+              </button>
+              <a class="btn" id="openCtrlTabBtn" href="/controller" target="_blank" style="flex:1;padding:7px 10px;font-size:0.8rem;">
+                Open Tab
+              </a>
+            </div>
+
+            <details class="hotspot-guide">
+              <summary>No-Internet Phone Hotspot Guide ▾</summary>
+              <ol>
+                <li>Turn on <strong>Mobile Hotspot</strong> on your phone (Mobile Data can stay <strong>OFF</strong>) and connect this laptop to it.</li>
+                <li>Click <em>Refresh</em> above so the dropdown picks your <strong>Wi-Fi / Phone Hotspot</strong> IP (not <code>192.168.137.1</code>).</li>
+                <li>In Chrome/Safari on your phone, open the short <code>http://.../c</code> URL shown above (include <code>http://</code> so the phone does not search Google), or scan the QR code with a local camera scanner.</li>
+                <li>If the phone times out, run <code>allow-hotspot-firewall.bat</code> once as Administrator to open port <code>3000</code> in Windows Firewall (or plug in a USB cable and enable <strong>USB Tethering</strong> on Android).</li>
+              </ol>
+            </details>
+          </div>
+        </div>
+
+        <div class="sidebar-section" style="border-bottom:none;padding-bottom:6px;">
+          <h4 id="outlineHeading">Slides / Pages</h4>
+        </div>
+        <div class="thumbs-scroll" id="thumbsList">
+          <div style="font-size:0.84rem;color:var(--text-muted);padding:6px;">
+            Open a file to browse its slides or pages here.
+          </div>
+        </div>
+      </aside>
+
+      <main class="stage-wrapper" id="stageWrapper">
+        <div class="stage-viewport" id="stageViewport">
+          <div class="empty-stage" id="emptyStage">
+            <div class="brand-logo" style="margin:0 auto;width:54px;height:54px;border-radius:16px;">RP</div>
+            <h3>Open a File to Present</h3>
+            <p>
+              Drag and drop a presentation or document here, or click the button below.
+              Once opened, control it from any phone or computer on the same Wi-Fi network.
+            </p>
+            <div class="format-chips">
+              <span class="format-chip">.PPTX</span>
+              <span class="format-chip">.PDF</span>
+              <span class="format-chip">.DOCX</span>
+              <span class="format-chip">.DOC</span>
+              <span class="format-chip">.DOCS</span>
+            </div>
+            <button class="btn btn-primary" id="emptyUploadBtn">Choose File from Computer</button>
+          </div>
+
+          <canvas class="annotation-canvas" id="annotationCanvas"></canvas>
+
+          <div class="blackout-curtain hidden" id="blackoutCurtain">
+            <h2 style="margin:0;font-size:1.8rem;">Screen Blackout Active</h2>
+            <p style="margin:0;color:#86efac;">Tap Blackout on your Controller or press B to resume.</p>
+          </div>
+
+          <div class="laser-dot hidden" id="laserDot"></div>
+        </div>
+
+        <div class="notes-banner hidden" id="notesBanner"></div>
+
+        <footer class="stage-footer-bar">
+          <div class="host-header-group">
+            <button class="btn" id="prevBtn" disabled>← Previous</button>
+            <span class="pill" id="pageIndicator">No file loaded</span>
+            <button class="btn btn-primary" id="nextBtn" disabled>Next →</button>
+          </div>
+
+          <div class="host-header-group">
+            <button class="btn hidden" id="docModeBtn">Mode: Paginated</button>
+            <button class="btn btn-icon" id="zoomOutBtn" title="Zoom Out">-</button>
+            <span class="pill" id="zoomLabel">100%</span>
+            <button class="btn btn-icon" id="zoomInBtn" title="Zoom In">+</button>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script type="module" src="/host.js"></script>
+</body>
+</html>
